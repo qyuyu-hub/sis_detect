@@ -1,5 +1,7 @@
 # 北斗广播/精密星历对比与单星 IURE 评估系统
 
+> Repository: `sis_detect` — a program for Signal-in-Space error detection.
+
 `sis-eval` 是一个 C++20 命令行程序，目标是从武汉大学 IGS 数据中心获取北斗广播星历和精密产品，完成时间/坐标对齐、广播/精密位置差、测站筛选和单星 IURE 评估。
 
 当前交付完成基础工程、模块 1（下载/校验/解压）、模块 2（明文读取、广播/精密轨道计算、位置差、RAC 与 SISAoe/SISAoc 异常标记）、模块 3 阶段 A（故障窗口、故障时段选站和观测下载）、CRINEX/Hatanaka 与 RINEX OBS 读取、测站 SPP，以及批处理与年度疑似故障库。模块 3 阶段 B 目前已推进到“包含目标星/排除目标星的两组 SPP”；坐标误差判定、故障确认和 IURE 尚未实现。
