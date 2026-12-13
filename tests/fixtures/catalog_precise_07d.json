@@ -1,0 +1,4 @@
+{"rows":[
+ {"id":30,"year":2024,"filename":"WUM0MGXFIN_20240070000_07D_05M_ORB.SP3.gz","size":5000000,"path":"test/weekly-orbit"},
+ {"id":31,"year":2024,"filename":"WUM0MGXFIN_20240070000_07D_30S_CLK.CLK.gz","size":8000000,"path":"test/weekly-clock"}
+],"total":2,"size":2,"result_code":0,"result_message":""}

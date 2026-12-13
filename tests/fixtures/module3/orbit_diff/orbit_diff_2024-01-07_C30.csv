@@ -1,0 +1,4 @@
+epoch_utc,bdt_week,bdt_sow,prn,radial_m,along_track_m,cross_track_m,sisa_oe_m,sisai_oe_threshold_m,sisai_oe_exceeded,valid
+2024-01-07 00:04:46.000 UTC,940,286.000,C30,-1.000000,20.000000,10.000000,2.400000,10.608000,true,true
+2024-01-07 00:09:46.000 UTC,940,586.000,C30,-1.000000,20.000000,10.000000,2.400000,10.608000,true,true
+2024-01-07 00:14:46.000 UTC,940,886.000,C30,-1.000000,1.000000,0.000000,2.400000,10.608000,false,true

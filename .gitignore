@@ -1,0 +1,50 @@
+# Build output
+/build/
+/out/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+CMakeUserPresets.json
+Testing/
+
+# IDE and editor state
+/.vs/
+/.vscode/
+/.idea/
+*.suo
+*.user
+*.VC.db
+
+# Temporary and generated files
+/.tmp/
+*.log
+*.part
+*.tmp
+*.bak
+*.swp
+
+# Numerical data and downloaded products
+/data/
+
+# Generated reports, documents and result tables
+/result/
+/output/
+/visualize/tables/
+
+# Generated plots and MATLAB caches
+/visualize/pic/*
+!/visualize/pic/.gitkeep
+/visualize/cache/
+*.asv
+*.m~
+slprj/
+
+# Office temporary files
+~$*
+
+# Accidental zero-byte files created by earlier shell redirection
+/(is_leap_year(year)
+/(month_prime)
+/2200
+

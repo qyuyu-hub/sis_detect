@@ -1,0 +1,233 @@
+# ============================================================
+# 北斗广播/精密星历对比与单星 IURE 评估配置
+# 路径均相对于项目根目录（运行目录必须为项目根目录）
+# 所有业务参数只从这里读取，命令行不接收日期、PRN、路径或门限。
+# ============================================================
+
+project:
+  # 类型: string；必填: 是；允许值: 1 | 2 | 3 | all | batch
+  # 模块 1、2 已完成；模块 3 当前完成阶段 A（SISAoe 故障窗口、窗口内选站、观测下载），IURE 尚未实现。
+  # batch 按 batch.start_date..end_date 逐日执行模块 1、模块 2，并构建年度疑似故障库。
+  module: spp
+  # 类型: string；必填: 是；允许值: trace | debug | info | warn | error
+  log_level: "info"
+
+source:
+  # 类型: string；必填: 是；说明: 武汉大学 IGS 数据中心网页入口
+  base_url: "http://www.igs.gnsswhu.cn"
+  # 类型: list[string]；必填: 是；允许跟随的协议
+  allowed_protocols: ["http", "https", "ftp", "file"]
+  # 类型: integer；必填: 否；默认: 30；单位: 秒
+  request_timeout_sec: 30
+  # 类型: integer；必填: 否；默认: 3
+  retries: 3
+  # 类型: integer；必填: 否；默认: 4；允许值: 1..32
+  concurrency: 4
+  # 类型: string；必填: 否
+  user_agent: "BDS-SIS-Eval/0.1"
+  # 类型: boolean；必填: 否；默认: true
+  verify_tls: true
+  # 类型: integer；必填: 否；默认: 10；HTTP 重定向上限
+  max_redirects: 10
+
+date:
+  # 类型: string；必填: 是；格式: YYYY-MM-DD（UTC）
+  # 2024-01-07 已实测存在 WUM 最终 SP3 和 CLK 产品。
+  utc_date: "2024-01-07"
+  # 类型: string；必填: 否；格式: ISO-8601 UTC；留空表示全天
+  start_utc: ""
+  # 类型: string；必填: 否；格式: ISO-8601 UTC；留空表示全天
+  end_utc: ""
+
+satellite:
+  # 类型: string；必填: 是；示例: C30
+  prn: "C30"
+  # 类型: list[string]；必填: 否；空列表表示全部 BDS 卫星
+  prn_filter: []
+
+download:
+  # 实际下载端点由站点首页发现；也可在此显式记录已核实的模板。
+  # {year} 和 {id} 由目录接口返回的字段替换。
+  download_url_template: "/index.php/igs/download?year={year}&id={id}"
+  # 类型: integer；必填: 否；默认: 5；候选失败时最多尝试的候选数
+  max_candidates_per_product: 5
+
+  broadcast:
+    # 为空时从 source.base_url 页面发现 /igs/gbxlList 接口
+    index_url: ""
+    # 已知文件直链；非空时优先使用
+    direct_url: ""
+    # 目标电文：CNV1=B1C CNAV-1，CNV2=B2a CNAV-2
+    message_type: "CNV2"
+    # 用于识别广播星历产品的关键词（大小写不敏感）
+    product_keywords: ["BRD4"]
+    # 候选优先级：越靠前越优先；实际匹配文件名
+    candidate_priority: ["BRD400DLR"]
+    # 类型: list[string]；允许的广播产品扩展名
+    extensions: [".rnx", ".rnx.gz", ".n", ".n.gz", ".nav", ".nav.gz"]
+
+  precise:
+    # 为空时从 source.base_url 页面发现 /igs/jmxlList 接口
+    index_url: ""
+    # 已知 SP3 与 CLK 直链；可为空
+    orbit_direct_url: ""
+    clock_direct_url: ""
+    # 用于识别精密产品的关键词（大小写不敏感）
+    product_keywords: ["SP3", "CLK", "ORB", "精密星历", "精密轨道"]
+    # 越靠前越优先；站点接口返回整周产品，最终仍要求文件名日期匹配
+    # 2024 实测 WUM 最终产品存在缺日（如 01-09..01-13、02-11..02-24），回退到含 BDS 的 MGEX 产品。
+    orbit_candidate_priority: ["WUM0MGXFIN", "WUM0MGXRAP", "IAC0MGXFIN", "COD0MGXFIN", "GRG0MGXFIN", "WHU0OPS", "WUM0MGX", "USN0OPS", "SIO0OPS"]
+    clock_candidate_priority: ["WUM0MGXFIN", "WUM0MGXRAP", "WHU0OPS", "WUM0MGX", "USN0OPS", "SIO0OPS"]
+    # 类型: list[string]；轨道与钟差扩展名
+    orbit_extensions: [".sp3", ".sp3.gz"]
+    clock_extensions: [".clk", ".clk.gz"]
+    # 文件大小低于此值时视为占位/损坏候选（站点存在约 1 KB 的伪 SP3）
+    min_candidate_size_bytes: 4096
+    # 类型: boolean；必填: 否；默认: true
+    # 是否下载精密钟差。批处理建库（疑似故障库）只依赖轨道差，可置 false 以节省带宽和磁盘。
+    include_clock: true
+
+storage:
+  # 类型: string；必填: 是
+  data_dir: "data"
+  broadcast_dir: "data/raw/broadcast"
+  precise_dir: "data/raw/precise"
+  # 类型: string；必填: 是；说明: 筛选测站的原始观测文件目录
+  observation_dir: "data/raw/observations"
+  # 类型: string；必填: 是；说明: 原始压缩文件解压后的明文缓存根目录
+  processed_dir: "data/processed"
+  station_dir: "data/metadata/stations"
+  manifest_dir: "data/manifests"
+  output_dir: "output"
+
+time:
+  # 类型: string；必填: 是；内部连续时间尺度
+  internal_scale: "BDT"
+  # 类型: string；必填: 否；允许值: auto | BDT | GPST | UTC
+  precise_product_scale: "auto"
+  # 类型: number；必填: 是；单位: 秒；BDT 与 GPST 的时间基准差
+  bdt_gpst_offset_sec: 14.0
+  # 类型: number；必填: 是；单位: 秒；TAI-GPS=19 s
+  tai_minus_gps_seconds: 19.0
+  # 类型: map[string,int]；必填: 是；键为 UTC 生效日期，值为 TAI-UTC（秒）
+  leap_seconds_table:
+    "2006-01-01": 33
+    "2009-01-01": 34
+    "2012-07-01": 35
+    "2015-07-01": 36
+    "2017-01-01": 37
+  # 类型: number；必填: 是；单位: 秒；BDT 起点相对于 UTC 的偏移基准
+  bdt_epoch_tai_minus_utc_seconds: 33.0
+
+coordinates:
+  # 类型: string；必填: 是；允许值: ECEF
+  frame: "ECEF"
+  # 类型: boolean；必填: 否；默认: false
+  apply_helmert: false
+  # 顺序: [tx_m, ty_m, tz_m, rx_arcsec, ry_arcsec, rz_arcsec, scale_ppm]
+  helmert_params: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+processing:
+  # 类型: string；必填: 是；允许值: broadcast_minus_precise
+  sign_convention: "broadcast_minus_precise"
+  # 类型: integer；必填: 否；单位: 秒；0 表示仅使用广播星历 TOE
+  sample_interval_sec: 0
+  # 类型: integer；必填: 否；默认: 7200；单位: 秒；广播星历最大使用龄期
+  max_broadcast_age_sec: 7200
+  # 类型: string；必填: 否；允许值: lagrange | chebyshev
+  precise_interpolation: "lagrange"
+  # 类型: integer；必填: 否；默认: 8；允许值: 4..16；Lagrange 插值节点数
+  interpolation_order: 8
+  # 类型: number；必填: 否；单位: 秒
+  max_interpolation_gap_sec: 1800.0
+  # 类型: number；必填: 否；默认: 4.42；说明:
+  # 异常门限 = 本系数 × 当前广播星历 SISAI_oe 按论文表2解码得到的 SISAoe（米），不是固定米值。
+  sisai_threshold_factor: 4.42
+  # 类型: integer；必填: 否；默认: 10；允许值: 1..14
+  # SISAoc1 = 2^-(SISAIoc1 + N)。论文推荐 BDS-3 使用 N=10；N=14 为 GPS ICD 当前算法。
+  sisa_oc1_constant_n: 10
+
+station:
+  # 类型: string；必填: 否；说明: 测站目录脚本 URL
+  list_url: "http://www.igs.gnsswhu.cn/template/default/js/sites.config.js"
+  # 类型: string；必填: 否；说明: 观测文件目录接口 URL
+  observation_index_url: "http://www.igs.gnsswhu.cn/index.php/igs/obsList"
+  # 类型: string；必填: 是；允许值: d | o；d 为 Hatanaka CRX，o 为未压缩 OBS
+  observation_file_type: "d"
+  # 类型: boolean；必填: 否；默认: true；只选择接收机声明支持 BDS 的测站
+  require_bds_capability: true
+  # 类型: number；必填: 否；单位: 度
+  min_elevation_deg: 7.0
+  # 类型: integer；必填: 否
+  min_station_count: 3
+  # 类型: integer；必填: 否
+  max_station_count: 10
+  # 类型: string；必填: 否；不可猜测坐标
+  metadata_fallback_file: ""
+  spp:
+    # 类型: boolean；必填: 否；默认: true
+    # 对已选故障窗口观测计算测站 SPP；不在此阶段进行故障确认。
+    enabled: true
+    # 同一卫星同时具备 B1C 与 B2a 测距码时使用无电离层组合。
+    use_dual_frequency: true
+    # 仅支持与当前广播电文匹配的 B1C/B2a 测距码。
+    code_priority: ["C5Q", "C5I", "C1C", "C1P"]
+    # 类型: list[string]；必填: 否；为空表示扫描 observation_dir 下全部测站
+    station_filter: ["ABPO00MDG", "NIUM00NIU"]
+    # 解算四个未知量并保留至少一颗冗余卫星。
+    min_satellites: 5
+    max_iterations: 12
+    # 类型: number；单位: 米；三维坐标增量收敛阈值
+    convergence_threshold_m: 0.001
+
+output:
+  # 类型: string；必填: 是
+  orbit_diff_dir: "output/orbit_diff"
+  station_selection_dir: "output/station_selection"
+  ure_dir: "output/ure"
+  spp_dir: "output/spp"
+  # 类型: string；必填: 是；允许值: utf-8
+  csv_encoding: "utf-8"
+
+batch:
+  # 类型: string；必填: 否；格式: YYYY-MM-DD（UTC）
+  # project.module=batch 时必填；数据库按起始日期所在年份命名，区间不得跨年且不超过 400 天。
+  start_date: "2024-01-01"
+  end_date: "2024-12-31"
+  # 类型: string；必填: 否；允许值: auto | always | never
+  # auto: 当天明文产品已存在且非空时跳过模块 1；always: 总是执行模块 1；never: 只处理已有明文产品。
+  download: "auto"
+  # 类型: boolean；必填: 否；默认: true
+  # true 时复用 ledger 中已完成且处理特征一致的日期，并跳过已存在的模块 2 输出。
+  resume: true
+  # 类型: boolean；必填: 否；默认: true；单日失败是否继续后续日期
+  continue_on_error: true
+  # 类型: boolean；必填: 否；默认: false
+  # 批处理是否下载精密钟差；疑似故障库只使用轨道差，默认不下载。
+  download_clock: false
+  # 类型: boolean；必填: 否；默认: false
+  # 对存在故障窗口的日期和 PRN 额外执行模块 3 阶段 A 选站与观测下载。
+  station_stage: false
+  # 类型: boolean；必填: 否；默认: true；是否输出逐历元超限记录
+  write_fault_epochs: true
+  # 类型: number；必填: 否；默认: 1.0；必须 > 0 且 <= processing.sisai_threshold_factor
+  # 辅助筛查层：ETN > screening_factor × SISAoe 记为 suspect（观察名单），不是论文 4.42×SISAoe 故障判据。
+  # 严格故障窗口仍写入 windows/epochs；suspect 窗口写入 suspect_windows/suspect_epochs。
+  screening_factor: 1.0
+  # 类型: number；必填: 否；默认: 4.42
+  # OC 通道：|径向误差| > oc_screening_factor × SISAoc 记为 oc_suspect。
+  # SISAoc 同时包络径向和钟偏，这里只有径向，属于代理筛查，不是论文 |R-C| 判据。
+  oc_screening_factor: 4.42
+  # 类型: string；必填: 否；默认: output/fault_db；必须为相对路径
+  db_dir: "output/fault_db"
+  # 类型: string；必填: 否；默认: bds_suspected_faults；只允许字母、数字、下划线和连字符
+  db_prefix: "bds_suspected_faults"
+
+
+
+
+
+
+
+
+

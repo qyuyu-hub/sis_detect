@@ -1,0 +1,15 @@
+{
+  "files": [
+    {
+      "product_type": "broadcast",
+      "valid": true,
+      "extracted_path": "tests/fixtures/module2/processed/2024/007/broadcast/nav_c30_cnv2.rnx"
+    },
+    {
+      "product_type": "precise_orbit",
+      "valid": true,
+      "extracted_path": "tests/fixtures/module2/processed/2024/007/precise/sp3_c30.sp3"
+    }
+  ]
+}
+

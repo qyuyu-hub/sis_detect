@@ -1,0 +1,104 @@
+project:
+  module: 2
+  log_level: "error"
+
+source:
+  base_url: "file:tests/fixtures/local_source"
+  allowed_protocols: ["file"]
+  request_timeout_sec: 5
+  retries: 0
+  concurrency: 3
+  user_agent: "BDS-SIS-Eval-Test/0.1"
+  verify_tls: true
+  max_redirects: 2
+
+date:
+  utc_date: "2024-01-07"
+  start_utc: ""
+  end_utc: ""
+
+satellite:
+  prn: "C30"
+  prn_filter: ["C30"]
+
+download:
+  download_url_template: ""
+  max_candidates_per_product: 3
+  broadcast:
+    index_url: ""
+    direct_url: "file:tests/fixtures/local_source/BRD400DLR_S_20240070000_01D_MN.rnx.gz"
+    message_type: "CNV2"
+    product_keywords: ["BRD4"]
+    candidate_priority: ["BRD400DLR"]
+    extensions: [".rnx", ".rnx.gz"]
+  precise:
+    index_url: ""
+    orbit_direct_url: "file:tests/fixtures/local_source/WUM0MGXFIN_20240070000_01D_05M_ORB.SP3.gz"
+    clock_direct_url: "file:tests/fixtures/local_source/WUM0MGXFIN_20240070000_01D_30S_CLK.CLK.gz"
+    product_keywords: ["SP3", "CLK"]
+    orbit_candidate_priority: ["WUM0MGXFIN"]
+    clock_candidate_priority: ["WUM0MGXFIN"]
+    orbit_extensions: [".sp3", ".sp3.gz"]
+    clock_extensions: [".clk", ".clk.gz"]
+    min_candidate_size_bytes: 1
+
+storage:
+  data_dir: "build/test_runtime/data"
+  broadcast_dir: "build/test_runtime/data/raw/broadcast"
+  precise_dir: "build/test_runtime/data/raw/precise"
+  observation_dir: "build/test_runtime/data/raw/observations"
+  processed_dir: "tests/fixtures/module2/processed"
+  station_dir: "build/test_runtime/data/metadata/stations"
+  manifest_dir: "tests/fixtures/module2/manifests"
+  output_dir: "build/test_module2/output"
+
+time:
+  internal_scale: "BDT"
+  precise_product_scale: "auto"
+  bdt_gpst_offset_sec: 14.0
+  tai_minus_gps_seconds: 19.0
+  leap_seconds_table:
+    "2006-01-01": 33
+    "2009-01-01": 34
+    "2012-07-01": 35
+    "2015-07-01": 36
+    "2017-01-01": 37
+  bdt_epoch_tai_minus_utc_seconds: 33.0
+
+coordinates:
+  frame: "ECEF"
+  apply_helmert: false
+  helmert_params: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+processing:
+  sign_convention: "broadcast_minus_precise"
+  sample_interval_sec: 0
+  max_broadcast_age_sec: 7200
+  precise_interpolation: "lagrange"
+  interpolation_order: 8
+  max_interpolation_gap_sec: 1800.0
+  sisai_threshold_factor: 4.42
+
+station:
+  list_url: ""
+  observation_index_url: ""
+  observation_file_type: "d"
+  require_bds_capability: true
+  min_elevation_deg: 7.0
+  min_station_count: 3
+  max_station_count: 10
+  metadata_fallback_file: ""
+
+output:
+  orbit_diff_dir: "build/test_module2/output/orbit_diff"
+  station_selection_dir: "build/test_module2/output/station_selection"
+  ure_dir: "build/test_module2/output/ure"
+  csv_encoding: "utf-8"
+
+
+
+
+
+
+
+

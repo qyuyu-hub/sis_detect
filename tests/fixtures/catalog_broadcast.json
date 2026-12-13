@@ -1,0 +1,7 @@
+{"rows":[
+ {"id":10,"year":2024,"filename":"BRD400DLR_S_20240070000_01D_MN.rnx.gz","size":1500000,"path":"test/BRD4"},
+ {"id":11,"year":2024,"filename":"BRDM00DLR_S_20240070000_01D_MN.rnx.gz","size":1400000,"path":"test/BRDM"},
+ {"id":12,"year":2024,"filename":"BRDC00IGS_R_20240070000_01D_MN.rnx.gz","size":1300000,"path":"test/BRDC"},
+ {"id":13,"year":2024,"filename":"BRDC00IGS_R_20240080000_01D_MN.rnx.gz","size":1300000,"path":"test/wrong-date"}
+],"total":4,"size":4,"result_code":0,"result_message":""}
+

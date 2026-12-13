@@ -1,0 +1,5 @@
+{"rows":[
+ {"id":101,"filename":"SITE100AAA_R_20240070000_01D_30S_MO.crx.gz","size":100,"year":2024,"site":"SITE"},
+ {"id":102,"filename":"SITE200AAA_R_20240070000_01D_30S_MO.crx.gz","size":100,"year":2024,"site":"SITE"},
+ {"id":103,"filename":"SITE300AAA_R_20240070000_01D_30S_MO.crx.gz","size":100,"year":2024,"site":"SITE"}
+],"total":3,"size":3,"result_code":0,"result_message":""}

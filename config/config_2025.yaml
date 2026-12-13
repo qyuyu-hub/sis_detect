@@ -1,0 +1,142 @@
+# ============================================================
+# 2025 年完整批处理配置
+# 运行目录必须为项目根目录：
+#   .\build\sis-eval.exe --config config/config_2025.yaml
+# ============================================================
+
+project:
+  module: batch
+  log_level: "info"
+
+source:
+  base_url: "http://www.igs.gnsswhu.cn"
+  allowed_protocols: ["http", "https", "ftp", "file"]
+  request_timeout_sec: 30
+  retries: 3
+  concurrency: 4
+  user_agent: "BDS-SIS-Eval/0.1"
+  verify_tls: true
+  max_redirects: 10
+
+date:
+  # 非批处理模式下使用的日期；批处理时会逐日覆盖为 start_date..end_date。
+  utc_date: "2025-01-01"
+  start_utc: ""
+  end_utc: ""
+
+satellite:
+  prn: "C30"
+  # 空列表表示处理广播星历和精密轨道中的全部北斗卫星。
+  prn_filter: []
+
+download:
+  download_url_template: "/index.php/igs/download?year={year}&id={id}"
+  max_candidates_per_product: 10
+
+  broadcast:
+    index_url: ""
+    direct_url: ""
+    message_type: "CNV2"
+    product_keywords: ["BRD4"]
+    candidate_priority: ["BRD400DLR"]
+    extensions: [".rnx", ".rnx.gz", ".n", ".n.gz", ".nav", ".nav.gz"]
+
+  precise:
+    index_url: ""
+    orbit_direct_url: ""
+    clock_direct_url: ""
+    product_keywords: ["SP3", "CLK", "ORB", "精密星历", "精密轨道"]
+    orbit_candidate_priority: ["WUM0MGXFIN", "WUM0MGXRAP", "IAC0MGXFIN", "COD0MGXFIN", "GRG0MGXFIN", "WHU0OPS", "WUM0MGX", "USN0OPS", "SIO0OPS"]
+    clock_candidate_priority: ["WUM0MGXFIN", "WUM0MGXRAP", "WHU0OPS", "WUM0MGX", "USN0OPS", "SIO0OPS"]
+    orbit_extensions: [".sp3", ".sp3.gz"]
+    clock_extensions: [".clk", ".clk.gz"]
+    min_candidate_size_bytes: 4096
+    # 年度批处理会由 batch.download_clock=false 覆盖此值。
+    include_clock: true
+
+storage:
+  data_dir: "data"
+  broadcast_dir: "data/raw/broadcast"
+  precise_dir: "data/raw/precise"
+  observation_dir: "data/raw/observations"
+  processed_dir: "data/processed"
+  station_dir: "data/metadata/stations"
+  manifest_dir: "data/manifests"
+  output_dir: "output"
+
+time:
+  internal_scale: "BDT"
+  precise_product_scale: "auto"
+  bdt_gpst_offset_sec: 14.0
+  tai_minus_gps_seconds: 19.0
+  leap_seconds_table:
+    "2006-01-01": 33
+    "2009-01-01": 34
+    "2012-07-01": 35
+    "2015-07-01": 36
+    "2017-01-01": 37
+  bdt_epoch_tai_minus_utc_seconds: 33.0
+
+coordinates:
+  frame: "ECEF"
+  apply_helmert: false
+  helmert_params: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+processing:
+  sign_convention: "broadcast_minus_precise"
+  sample_interval_sec: 0
+  max_broadcast_age_sec: 7200
+  precise_interpolation: "lagrange"
+  interpolation_order: 8
+  max_interpolation_gap_sec: 1800.0
+  sisai_threshold_factor: 4.42
+  sisa_oc1_constant_n: 10
+
+station:
+  list_url: "http://www.igs.gnsswhu.cn/template/default/js/sites.config.js"
+  observation_index_url: "http://www.igs.gnsswhu.cn/index.php/igs/obsList"
+  observation_file_type: "d"
+  require_bds_capability: true
+  min_elevation_deg: 7.0
+  min_station_count: 3
+  max_station_count: 10
+  metadata_fallback_file: ""
+  spp:
+    enabled: true
+    source: "cached"
+    event_layers: ["sisaoe_suspect", "sisaoc_suspect"]
+    visibility_interval_sec: 60
+    event_padding_sec: 60
+    event_limit: 0
+    data_snooping_alpha: 0.001
+    data_snooping_min_epochs: 3
+    data_snooping_rejection_ratio: 0.5
+    use_dual_frequency: true
+    code_priority: ["C5Q", "C5I", "C5X", "C5D", "C5P", "C1C", "C1P", "C1X", "C1D"]
+    station_filter: []
+    min_satellites: 5
+    max_iterations: 12
+    convergence_threshold_m: 0.001
+
+output:
+  orbit_diff_dir: "output/orbit_diff"
+  station_selection_dir: "output/station_selection"
+  ure_dir: "output/ure"
+  spp_dir: "output/spp"
+  csv_encoding: "utf-8"
+
+batch:
+  start_date: "2025-01-01"
+  end_date: "2025-12-31"
+  # 首次运行时缺少明文产品会正常下载；已有有效缓存会复用。
+  download: "auto"
+  resume: true
+  continue_on_error: true
+  # 疑似故障库仅比较轨道，不需要下载精密钟差。
+  download_clock: false
+  station_stage: false
+  write_fault_epochs: true
+  screening_factor: 1.0
+  oc_screening_factor: 4.42
+  db_dir: "output/fault_db"
+  db_prefix: "bds_suspected_faults"

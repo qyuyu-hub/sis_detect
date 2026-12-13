@@ -1,0 +1,10 @@
+     3.00           C                   M                   RINEX VERSION / TYPE
+    30.00                                                   INTERVAL
+PROJECT TEST FIXTURE - SYNTHETIC CLK - NOT REAL DATA     COMMENT
+   GPS                                                      TIME SYSTEM ID
+     2    AR    AS                                          # / TYPES OF DATA
+TEST                                                        ANALYSIS CENTER
+*  2024  1  7  0  0  0.00000000
+AS C01  0.000000000000000  0.000000000000000
+AS C02  0.000000000000000  0.000000000000000
+END OF HEADER

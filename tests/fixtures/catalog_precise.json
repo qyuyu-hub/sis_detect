@@ -1,0 +1,8 @@
+{"rows":[
+ {"id":20,"year":2024,"filename":"USN0OPSRAP_20240070000_01D_05M_ORB.SP3.gz","size":200000,"path":"test/usn"},
+ {"id":21,"year":2024,"filename":"WUM0MGXRAP_20240070000_01D_05M_ORB.SP3.gz","size":900000,"path":"test/rap"},
+ {"id":22,"year":2024,"filename":"WUM0MGXFIN_20240070000_01D_05M_ORB.SP3.gz","size":1000000,"path":"test/fin"},
+ {"id":23,"year":2024,"filename":"WUM0MGXFIN_20240010000_01D_05M_ORB.SP3.gz","size":1102,"path":"test/placeholder"},
+ {"id":24,"year":2024,"filename":"WUM0MGXFIN_20240070000_01D_30S_CLK.CLK.gz","size":3600000,"path":"test/clk"}
+],"total":5,"size":5,"result_code":0,"result_message":""}
+
